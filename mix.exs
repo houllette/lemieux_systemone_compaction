@@ -14,7 +14,7 @@ defmodule LemieuxSystemOneCompaction.MixProject do
       ],
       elixirc_paths: if(Mix.env() == :test, do: ["lib", "test/support"], else: ["lib"]),
       deps: [
-        {:lemieux, "~> 1.4"},
+        lemieux(),
         {:req_llm, "~> 1.32"},
         {:dotenvy, "~> 1.2"}
       ],
@@ -35,4 +35,12 @@ defmodule LemieuxSystemOneCompaction.MixProject do
   def cli, do: [preferred_envs: [check: :test]]
 
   def application, do: [extra_applications: [:logger, :crypto]]
+  # The Lemieux compatibility job checks this pinned repository against
+  # the candidate host. A production build always uses the published spec.
+  defp lemieux do
+    case {Mix.env(), System.get_env("LEMIEUX_EXTENSION_BASE")} do
+      {:test, path} when is_binary(path) -> {:lemieux, path: path}
+      _ -> {:lemieux, "~> 1.4"}
+    end
+  end
 end
